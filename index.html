@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111334" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Neon Raid" />
+    <meta
+      name="description"
+      content="Verstärke dein Team, teile deine Feuerkraft und stoppe die Horde. Ein 3D-Roguelite ohne Werbung."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="preload" href="/fonts/Display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Barlow-Black.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>Neon Raid – Bridge Rush</title>
+  </head>
+  <body class="loading">
+    <div id="loading" role="status"><img src="/icon.svg" width="70" height="70" alt="" />Neon Raid</div>
+    <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+      <symbol id="coin" viewBox="0 0 32 32">
+        <path fill="#ee8300" d="m16 0 14 8v16l-14 8-14-8V8z" />
+        <path fill="#ffdf49" d="M16 0 30 8v13l-14 8-14-8V8Z" />
+        <path fill="#ffad00" stroke="#fff591" stroke-width="1.5" d="m16 4 10 6v9l-10 6-10-6v-9Z" />
+        <path fill="#fff9af" d="M18 6 10 16h5l-1 7 8-11h-5z" />
+      </symbol>
+      <symbol id="volume" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor" />
+        <path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor" />
+        <path d="m16 9 6 6m-6 0 6-6" />
+      </symbol>
+      <symbol id="paint" viewBox="0 0 24 24">
+        <path d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14" /></symbol>
+      <symbol id="help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 10a3 3 0 1 1 4 2.8c-1 .4-1 .8-1 1.6M12 17.4v.1" />
+      </symbol>
+      <symbol id="team" viewBox="0 0 32 24">
+        <path
+          fill="currentColor"
+          d="M6 4a4 4 0 1 1 0 8 4 4 0 1 1 0-8m20 0a4 4 0 1 1 0 8 4 4 0 1 1 0-8M0 20v-3q1-5 10-3-4 2-4 6zm32 0h-6q0-4-4-6 9-2 10 3zM16 1a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11M8 23v-4q2-8 16-2v6z"
+        />
+      </symbol>
+      <symbol id="skull" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M3 14V8L8 3h8l5 5v6l-4 3v4h-3v-3h-1v3h-2v-3h-1v3H7v-4ZM6 9v5h5v-3zm12 0-5 2v3h5z"
+        />
+      </symbol>
+      <symbol id="play" viewBox="0 0 20 24">
+        <path fill="currentColor" d="M2 3q0-3 3-2l14 10q2 1 0 3L5 23q-3 1-3-2Z" />
+      </symbol>
+    </svg>
+    <canvas id="sky"></canvas>
+    <canvas id="world"></canvas>
+    <main>
+      <header>
+        <div class="balance">
+          <svg><use href="#coin" /></svg><b id="money"></b>
+        </div>
+        <button class="round" id="skins" aria-label="Teamfarben">
+          <svg><use href="#paint" /></svg>
+        </button>
+        <div id="progress">
+          <b id="level"></b>
+          <div><i></i></div>
+          <svg><use href="#skull" /></svg>
+        </div>
+        <button class="round" id="sound" aria-label="Ton">
+          <svg><use href="#volume" /></svg>
+        </button>
+        <button class="round" id="info" aria-label="Spielanleitung">
+          <svg><use href="#help" /></svg>
+        </button>
+      </header>
+      <section id="home">
+        <div class="title">
+          <h1><span>NEON</span><em>RAID</em></h1>
+          <button class="stage" aria-label="Level wählen"></button>
+        </div>
+        <div class="deck">
+          <button id="start" class="action">
+            <svg><use href="#play" /></svg>Spielen
+          </button>
+          <div id="shop"></div>
+        </div>
+      </section>
+      <div id="buffs"></div>
+      <div id="guide" aria-label="Steuerung"></div>
+      <div id="feedback" aria-live="polite"></div>
+      <div id="count">
+        <svg><use href="#team" /></svg><b></b>
+      </div>
+      <div id="boss">
+        <strong></strong>
+        <div><i></i></div>
+      </div>
+    </main>
+    <dialog><section></section></dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
