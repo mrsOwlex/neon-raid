@@ -9,7 +9,6 @@ function stream(seed) {
     seed = (seed * 16807) % 2147483647
     return seed / 2147483647
   }
-  // Mix adjacent calendar dates before drawing the first item.
   random()
   random()
   return random
@@ -34,7 +33,8 @@ function dailyOffers(rule, random) {
 
 export function dailyBattle(date, emit) {
   const day = dayKey(date)
-  const random = stream(day)
+  // A linear seed makes the four rules repeat in order on consecutive dates.
+  const random = stream((day * day) % 2147483647)
   const pick = (list) => list[Math.floor(random() * list.length)]
   const rule = day % 10000 === 1231 ? 'crit' : pick(['link', 'armor', 'double', 'turbo'])
   const daily = {
@@ -46,7 +46,7 @@ export function dailyBattle(date, emit) {
     offers: dailyOffers(rule, stream(day + 100000000)),
     stream: (wave, channel) => stream(day * 100 + wave * 10 + channel),
   }
-  const level = rule === 'armor' ? 8 : rule === 'link' ? 5 : 6
+  const level = { link: 5, crit: 5, turbo: 6, double: 6, armor: 8 }[rule]
   const game = new Battle({ ...newProfile(), level, squad: 1 }, emit, random, daily)
   game.equip(pick(Object.keys(kits)))
   game.applyPerk(rule)

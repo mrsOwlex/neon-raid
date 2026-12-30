@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { newProfile, spacing } from '../src/game.js'
 import { dailyBattle, dailyRecord, dayKey, resultText, score } from '../src/daily.js'
 
+process.env.TZ = 'Europe/Berlin'
 const today = new Date(2026, 11, 30)
 const eve = new Date(2026, 11, 31)
 
 test('local midnight changes the challenge, even on short and long days', () => {
-  process.env.TZ = 'Europe/Berlin'
   for (const [month, day, hours] of [
     [2, 29, 23],
     [9, 25, 25],
@@ -62,6 +62,11 @@ test('frame rate, bridge charges, gates, attacks and perk choices cannot reroll 
   const next = route(eve, 'lootSide', 30, 0)
   assert.notDeepEqual(next.waves, first.waves)
   assert.notDeepEqual(next.offers, first.offers)
+})
+
+test('the daily rule does not follow a fixed four-day rotation', () => {
+  const rules = Array.from({ length: 28 }, (_, i) => dailyBattle(new Date(2026, 11, i + 1)).daily.rule)
+  assert.ok(rules.some((rule, i) => i >= 4 && rule !== rules[i - 4]))
 })
 
 test('fixed equipment and no campaign rewards on defeat', () => {

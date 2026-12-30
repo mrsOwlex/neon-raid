@@ -212,7 +212,7 @@ export function createView() {
       flash = 0.08
       if (game.daily?.rule === 'crit' && value.crit && value.attack) {
         burst(enemyX, -game.distance, false, 50, true, 4)
-        burst(enemyX - 2.4, -game.distance - 2, true, 48, 3)
+        burst(enemyX - 2.4, -game.distance - 2, true, 48, false, 3)
         burst(enemyX + 2.4, -game.distance - 2, false, 48, false, 3)
         shock(enemyX, -game.distance, 4)
       }

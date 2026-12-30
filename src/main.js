@@ -391,14 +391,15 @@ function bankReward() {
   banked = game.money
   save()
 }
-async function shareResult() {
+async function shareResult({ currentTarget }) {
+  const fallback = $('#shareText')
   const text = resultText(game)
   try {
     if (navigator.share) return await navigator.share({ text })
     await navigator.clipboard.writeText(text)
-    $('#share').textContent = 'Kopiert!'
+    currentTarget.textContent = 'Kopiert!'
   } catch (error) {
-    if (error.name !== 'AbortError') $('#shareText').textContent = text
+    if (error.name !== 'AbortError') fallback.textContent = text
   }
 }
 
