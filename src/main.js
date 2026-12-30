@@ -15,6 +15,7 @@ import {
   lastLevel,
   recordWin,
 } from './game.js'
+import { dailyBattle, dailyRecord, dayKey, resultText, score } from './daily.js'
 import { createView } from './view.js'
 import { sound, unlock } from './sound.js'
 
@@ -140,7 +141,7 @@ function help() {
   )
 }
 
-function preview() {
+function preview(game) {
   const { attack, loot } = game.nextLanes || { attack: game.attackSide, loot: game.lootSide }
   return (
     `<div class="next"><small>${game.nextLanes ? 'Als Nächstes' : 'Startspuren'}</small>` +
@@ -163,7 +164,7 @@ function draft(opening = false) {
     })
     .join('')
   $('dialog section').innerHTML =
-    `<small>${opening ? 'Level ' + number(game.level) : 'Welle ' + game.wave + ' geschafft'}</small><h2>${opening ? 'Wähle deinen Stil' : 'Wähle ein Extra'}</h2><p>${opening && game.replay ? 'Wiederholung · 35 % der Münzen' : 'Gilt bis zum Ende dieses Runs.'}</p>${cards}${preview()}`
+    `<small>${opening ? 'Level ' + number(game.level) : 'Welle ' + game.wave + ' geschafft'}</small><h2>${opening ? 'Wähle deinen Stil' : 'Wähle ein Extra'}</h2><p>${opening && game.replay ? 'Wiederholung · 35 % der Münzen' : 'Gilt bis zum Ende dieses Runs.'}</p>${cards}${preview(game)}`
   dialog.showModal()
   const ready = performance.now() + 300
   for (const button of document.querySelectorAll('.perk')) {
@@ -274,15 +275,47 @@ function home() {
   $('#info use').setAttribute('href', '#help')
   $('#info').setAttribute('aria-label', 'Spielanleitung')
   $('.stage').innerHTML = `<b>Level ${number(profile.level)}</b><span></span>${districts[game.zone]} ›`
+  $('.balance use').setAttribute('href', '#coin')
   showShop()
 }
+
+function stats(record) {
+  return `<p>★ Rekord ${record.best.toLocaleString('de-DE')} · ${record.attempts} ${record.attempts === 1 ? 'Versuch' : 'Versuche'}</p>`
+}
+
+function today() {
+  const run = dailyBattle(new Date(), onEvent)
+  const { day, label, name, rule } = run.daily
+  const [icon, kit, description] = kits[run.kit]
+  openDialog(
+    'Heute · ' + label + ' · ' + bosses[run.zone],
+    name,
+    `<article><b>${perks[rule][0]}</b><span>${perks[rule][2]}</span></article>
+     <article><b>${icon}</b><span>${kit} · ${description}</span></article>
+     <p>Alle starten mit ${run.team} Bots. Die Werkstatt bleibt zu.</p>
+     ${stats(dailyRecord(day))}${preview(run)}`,
+    'Starten',
+    () => {
+      if (day !== dayKey(new Date())) return today()
+      dailyRecord(day, (record) => record.attempts++)
+      launch(run)
+    },
+    true,
+  )
+}
+$('#today').onclick = today
+
 function start() {
-  unlock()
   profile.tutorial = false
   save()
-  play('start')
   banked = 0
-  game = new Battle(profile, onEvent)
+  launch(new Battle(profile, onEvent))
+}
+
+function launch(run) {
+  unlock()
+  play('start')
+  game = run
   view.reset()
   view.resize(false, game.zone)
   mode = 'running'
@@ -290,9 +323,11 @@ function start() {
   document.body.classList.add('playing')
   $('#info use').setAttribute('href', '#pause')
   $('#info').setAttribute('aria-label', 'Pause')
-  $('#level').textContent = 'LV. ' + number(game.level)
+  $('#level').textContent = game.daily?.label ?? 'LV. ' + number(game.level)
+  $('#rule').textContent = game.daily?.name ?? ''
+  if (game.daily) $('.balance use').setAttribute('href', '#star')
   view.render(game, time, 0)
-  draft(true)
+  if (!game.daily) draft(true)
   last = performance.now()
   updateHud()
 }
@@ -356,15 +391,47 @@ function bankReward() {
   banked = game.money
   save()
 }
+async function shareResult() {
+  const text = resultText(game)
+  try {
+    if (navigator.share) return await navigator.share({ text })
+    await navigator.clipboard.writeText(text)
+    $('#share').textContent = 'Kopiert!'
+  } catch (error) {
+    if (error.name !== 'AbortError') $('#shareText').textContent = text
+  }
+}
+
+function finishDaily(won) {
+  const { day, label, name } = game.daily
+  const points = score(game)
+  const record = dailyRecord(day, (entry) => (entry.best = Math.max(entry.best, points)))
+  setTimeout(() => {
+    openDialog(
+      label + ' · ' + name,
+      points.toLocaleString('de-DE') + ' Punkte',
+      `<p>${won ? bosses[game.zone] + ' besiegt!' : 'Überrannt'} · ${game.wave - 1}/${game.waves} Wellen</p>
+       <p>Schaden zählt anteilig · 1.000 je Welle · 2.000 beim Boss · 1.000 für den Sieg · 10 je Bot im größten Team und am Ziel</p>
+       ${stats(record)}
+       <button id="share">Ergebnis teilen</button><p id="shareText"></p>`,
+      'Nochmal',
+      today,
+      true,
+    )
+    $('#share').onclick = shareResult
+  }, 650)
+}
+
 function finish(won) {
   mode = 'result'
+  toast?.cancel()
+  $('#feedback').textContent = ''
+  if (game.daily) return finishDaily(won)
   const final = won && game.level === lastLevel
   const unlocked =
     won && game.level === profile.unlocked && skins.find((item) => item.level === game.level + 1)
   const record = won && recordWin(profile, game.level, game.time)
   bankReward()
-  toast?.cancel()
-  $('#feedback').textContent = ''
   const title = final ? 'Alle Brücken frei!' : won ? 'Brücke frei!' : 'Überrannt'
   const result = won
     ? bosses[game.zone] + ' besiegt · ' + game.team + ' Bots übrig'
@@ -410,7 +477,7 @@ function pause() {
     )
     .join('')
   openDialog(
-    'Level ' + number(game.level),
+    game.daily?.name ?? 'Level ' + number(game.level),
     'Pause',
     `<p>Ziehe unten zum Steuern. Zwischen den Spuren teilst du deine Feuerkraft.</p>${active}`,
     'Weiterspielen',
@@ -479,7 +546,7 @@ window.addEventListener('blur', pause)
 window.addEventListener('resize', () => view.resize())
 
 function updateHud() {
-  const money = profile.money
+  const money = game.daily ? score(game) : profile.money
   if (+$('#money').textContent !== money) $('#money').textContent = money
   $('#progress i').style.width = 100 * game.progress + '%'
   const names = { swarm: 'Horde', armor: 'Panzer', rush: 'Sprinter', boss: bosses[game.zone] }

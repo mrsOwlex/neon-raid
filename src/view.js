@@ -78,6 +78,7 @@ export function createView() {
   const sign = (map) => new T.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.1 })
   function batch(geometry, count, material = shaded) {
     const mesh = new T.InstancedMesh(geometry, material, count)
+    mesh.count = 0 // Bridge panels can be created midway through a frame.
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.frustumCulled = false
     scene.add(mesh)
@@ -185,11 +186,11 @@ export function createView() {
     paintSky(document.querySelector('#sky'), home ? 0.258 : 0.112, zone)
   }
 
-  function burst(x, z, cyan, n, red = false) {
+  function burst(x, z, cyan, n, red = false, height = 1) {
     for (let i = 0; i < n; i++)
       particles.push({
         x,
-        y: 1,
+        y: height,
         z,
         cyan,
         red,
@@ -209,6 +210,12 @@ export function createView() {
     }
     if (event === 'shot') {
       flash = 0.08
+      if (game.daily?.rule === 'crit' && value.crit && value.attack) {
+        burst(enemyX, -game.distance, false, 50, true, 4)
+        burst(enemyX - 2.4, -game.distance - 2, true, 48, 3)
+        burst(enemyX + 2.4, -game.distance - 2, false, 48, false, 3)
+        shock(enemyX, -game.distance, 4)
+      }
       const volley = (side, strength, end) => {
         if (strength <= 0) return
         const n = Math.max(1, Math.round(Math.min(13, game.team) * strength))

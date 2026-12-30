@@ -83,9 +83,10 @@ function pick(list, random) {
 }
 
 export class Battle {
-  constructor(profile, emit = () => {}, random = Math.random) {
+  constructor(profile, emit = () => {}, random = Math.random, daily) {
+    this.daily = daily
     this.level = profile.level
-    this.zone = district(profile.level)
+    this.zone = daily?.zone ?? district(profile.level)
     this.emit = emit
     this.random = random
     this.team = 7 + profile.squad * 2
@@ -126,6 +127,10 @@ export class Battle {
 
   nextWave() {
     this.status = 'fight'
+    // Variable numbers of gates, charges and strikes must never reroll a later wave.
+    this.gates = this.daily?.stream(this.wave, 1) ?? this.random
+    this.charges = this.daily?.stream(this.wave, 2) ?? this.random
+    this.strikes = this.daily?.stream(this.wave, 3) ?? this.random
     this.boss = this.wave > this.waves
     const n = this.level - 1
     const threat = 1 + n * (this.wave === 1 ? 0.18 : 0.365)
@@ -159,7 +164,7 @@ export class Battle {
     if (this.has('armor')) this.shield = Math.min(6, this.shield + 1)
     this.multiplier = this.random() < 0.19 ? 3 : 2
     this.arrival = 0
-    this.tiles = this.tiles.filter((tile) => tile.z > -3)
+    this.tiles = this.daily ? [] : this.tiles.filter((tile) => tile.z > -3)
     this.spawnZ = -5.4
     this.fillTrack()
     if (this.wave > 1) this.emit(this.boss ? 'boss' : 'wave')
@@ -167,11 +172,19 @@ export class Battle {
 
   fillTrack() {
     while (this.spawnZ > -49) {
-      const roll = this.random()
+      const roll = this.gates()
       const kind =
-        roll < 0.55 ? 'one' : roll < 0.72 ? 'two' : roll < 0.83 ? 'coin' : roll < 0.93 ? 'speed' : 'shield'
+        roll < 0.55
+          ? 'one'
+          : roll < 0.72
+            ? 'two'
+            : roll < 0.83 && !this.daily
+              ? 'coin'
+              : roll < 0.93
+                ? 'speed'
+                : 'shield'
       this.tiles.push({ z: this.spawnZ, side: this.lootSide, kind })
-      this.spawnZ -= 3.9 + this.random() * 1.7
+      this.spawnZ -= 3.9 + this.gates() * 1.7
     }
   }
 
@@ -236,6 +249,10 @@ export class Battle {
 
   draft() {
     this.status = 'draft'
+    if (this.daily) {
+      this.choices = this.daily.offers[(this.wave - 1) / 2]
+      return this.emit('draft')
+    }
     const pool = Object.keys(perks).filter(
       (key) =>
         !this.has(key) && !(key === 'wing' && this.team > 93) && !(key === 'armor' && this.shield >= 5),
@@ -257,13 +274,17 @@ export class Battle {
 
   choose(id) {
     if (this.status !== 'draft' || !this.choices.includes(id)) return
+    this.applyPerk(id)
+    this.wave++
+    this.nextWave()
+  }
+
+  applyPerk(id) {
     this.perks.push(id)
     if (id === 'armor') this.shield = Math.min(6, this.shield + 2)
     if (id === 'wing') this.reinforce(Math.max(12, Math.ceil(this.team / 2)), 'bonus')
     if (id === 'pulse') this.power *= 1.25
     if (id === 'turbo') this.interval /= 1.25
-    this.wave++
-    this.nextWave()
   }
 
   get bridgeGain() {
@@ -290,6 +311,7 @@ export class Battle {
   }
 
   earn(amount) {
+    if (this.daily) return
     const previous = this.money
     this.gross += amount * (this.has('harvest') ? 2 : 1)
     this.money = this.replay ? Math.ceil(this.gross * 0.35) : this.gross
@@ -391,7 +413,7 @@ export class Battle {
           this.boost = Math.max(this.boost, 2)
           this.emit('emp')
         } else this.reinforce(this.bridgeGain, 'bonus')
-        this.multiplier = this.random() < 0.16 ? 3 : 2
+        this.multiplier = this.charges() < 0.16 ? 3 : 2
       }
     }
     this.health = Math.max(0, this.health - damage * attack)
@@ -464,7 +486,7 @@ export class Battle {
         const exposure = Math.max(...this.danger.map((side) => share(this.x, side)))
         for (const side of this.danger) this.emit('strike', side)
         this.warning = null
-        this.attack = (this.boss ? [2.9, 2.4, 1.8, 2.15][this.zone] : 3.85) + this.random() * 0.55
+        this.attack = (this.boss ? [2.9, 2.4, 1.8, 2.15][this.zone] : 3.85) + this.strikes() * 0.55
         if (exposure >= 0.5) this.hurt(Math.ceil(this.team * 0.35 * exposure) + 1)
         else if (this.targeted !== false || this.late) {
           this.dodges++

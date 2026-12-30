@@ -275,6 +275,31 @@ h1:after {
   left: auto;
   right: 5%;
 }
+.runs {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 12px;
+}
+.runs .action {
+  width: 100%;
+  font-size: min(4.5dvh, 8.2vw);
+}
+#today {
+  background: linear-gradient(175deg, #97fcff, #4ee6ff 54%, #2ccaff 55%, #57deff);
+  border-color: #b7ffff;
+  box-shadow: 0 5px #1473bb, 0 8px #11112a, 0 0 32px #35dfff38;
+}
+#share {
+  padding: 12px 20px;
+  color: var(--ice);
+  border: 1px solid #37b9fdab;
+  border-radius: 12px;
+  background: #19173f;
+}
+#shareText {
+  user-select: text;
+  -webkit-user-select: text;
+}
 #shop {
   margin-top: 3dvh;
   gap: clamp(6px, 1.2dvh, 13px);
@@ -790,6 +815,7 @@ dialog h3 {
   box-shadow: 0 0 11px #c0ff3870;
   border: 1px solid #fff;
 }
+#rule,
 #buffs {
   position: absolute;
   right: var(--gutter);
@@ -799,6 +825,12 @@ dialog h3 {
   white-space: pre;
   color: var(--acid);
 }
+#rule {
+  left: var(--gutter);
+  right: auto;
+  color: var(--ice);
+}
+body:not(.playing) #rule,
 body:not(.playing) #buffs {
   display: none;
 }

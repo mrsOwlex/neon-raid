@@ -14,6 +14,12 @@ Nach fünf Wellen triffst du auf den Boss des Bezirks. Titan blockiert benachbar
 
 Nach dem Run verfallen Spielstil und Extras. In der Werkstatt kaufst du dauerhafte Verbesserungen, auch direkt nach einer Niederlage. Tippe auf die Levelanzeige, um eine Strecke erneut zu spielen. Abgeschlossene Level bringen bei Wiederholung 35 Prozent der regulären Münzen. Teamfarben öffnest du über das Shirt.
 
+## Heute
+
+Alle spielen am selben lokalen Kalendertag mit neun Bots, demselben Stil, denselben Wellen, Extras und demselben Boss. Zum Start gilt Doppelfokus, Schutzfeld, Zwillinge oder Turbo. Am 31.12. zündet jede vierte Angriffssalve das Silvesterfeuer. Versuche und Tagesrekord bleiben lokal, die Kampagne bleibt unverändert. Du kannst dein Ergebnis als Text teilen.
+
+Schaden bringt anteilig bis zu 1.000 Punkte pro Welle und 2.000 beim Boss. Ein Sieg bringt weitere 1.000 Punkte. Jeder Bot im größten Team und jeder Bot im Ziel zählt 10 Punkte.
+
 ## Auf dem Handy
 
 Die Seite einmal vollständig online laden. Der Service Worker speichert die benötigten Dateien für spätere Offline-Starts. Bei iOS im Teilen-Menü „Zum Home-Bildschirm“ wählen. Spielstände sind lokal an Browser und Gerät gebunden. Das Löschen der Websitedaten löscht auch den Spielstand.
@@ -26,6 +32,7 @@ Benötigt Node.js 22.12+ und einen Browser mit WebGL 2.
 npm install
 npm run dev
 npm test
+node scripts/play-daily.js  # 120 Tage mit drei Spielweisen und alternativen Routen bei Niederlagen
 npm run build
 npm run preview
 ```
