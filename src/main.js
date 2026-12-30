@@ -17,6 +17,7 @@ import {
 } from './game.js'
 import { dailyBattle, dailyRecord, dayKey, resultText, score } from './daily.js'
 import { duelHash, readDuel, standing, verdict } from './duel.js'
+import { partyMode } from './party-ui.js'
 import { createView } from './view.js'
 import { sound, unlock } from './sound.js'
 
@@ -286,6 +287,8 @@ function stats(record) {
   return `<p>★ Rekord ${record.best.toLocaleString('de-DE')} · ${record.attempts} ${record.attempts === 1 ? 'Versuch' : 'Versuche'}</p>`
 }
 
+const party = partyMode({ home, openDialog, launch, onEvent, preview })
+
 function showDaily(duel = null) {
   const now = new Date()
   const run = dailyBattle(duel?.date ?? now, onEvent)
@@ -298,7 +301,8 @@ function showDaily(duel = null) {
     `<article><b>${perks[rule][0]}</b><span>${duel ? name + ' · ' : ''}${perks[rule][2]}</span></article>
      <article><b>${icon}</b><span>${kit} · ${description}</span></article>
      <p>Alle starten mit ${run.team} Bots. Die Werkstatt bleibt zu.</p>
-     ${stats(dailyRecord(day))}${preview(run)}`,
+     ${stats(dailyRecord(day))}${preview(run)}
+     ${duel ? '' : '<button id="party">Partyrunde</button>'}`,
     'Starten',
     () => {
       if (dayKey(now) !== dayKey(new Date())) return duel ? openLink() : showDaily()
@@ -307,6 +311,10 @@ function showDaily(duel = null) {
     },
     true,
   )
+  if (!duel) $('#party').onclick = () => {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+    party.show()
+  }
 }
 $('#today').onclick = () => showDaily()
 
@@ -435,6 +443,11 @@ function finish(won) {
   mode = 'result'
   toast?.cancel()
   $('#feedback').textContent = ''
+  if (game.daily?.party) {
+    party.finish(game)
+    resultTimer = setTimeout(party.show, 650)
+    return
+  }
   if (game.daily) return finishDaily(won)
   const final = won && game.level === lastLevel
   const unlocked =
@@ -493,6 +506,10 @@ function pause() {
     resume,
     true,
   )
+  if (game.daily?.party) {
+    $('dialog .secondary').textContent = 'Zur Übergabe'
+    $('dialog .secondary').onclick = party.show
+  }
 }
 function resume() {
   last = performance.now()
@@ -619,7 +636,8 @@ function openLink() {
   if (duel) showDaily(duel)
 }
 
-openLink()
+if (party.saved && !readDuel(location.hash)) party.show()
+else openLink()
 window.addEventListener('hashchange', openLink)
 document.body.classList.remove('loading')
 let last = performance.now()

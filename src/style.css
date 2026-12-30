@@ -1024,3 +1024,129 @@ body:not(.playing) #buffs {
 #guide button.danger i {
   visibility: hidden;
 }
+
+#party,
+#players button,
+#signup button {
+  background: #19173f;
+  border: 1px solid #37b9fdab;
+  border-radius: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  color: var(--ice);
+}
+#party {
+  width: 100%;
+  margin: 14px 0 0;
+  font-size: 19px;
+}
+#signup,
+#players,
+#podium {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+#players {
+  flex-wrap: wrap;
+}
+#signup {
+  margin-top: 12px;
+}
+#signup input {
+  min-width: 0;
+  flex: 1;
+  background: #101132;
+  border: 1px solid #817cb5;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  font-size: 18px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#signup button {
+  width: 52px;
+  font-size: 28px;
+}
+#signup button:disabled,
+#signup ~ .action:disabled {
+  opacity: 0.45;
+}
+#player {
+  display: block;
+  margin-top: 12px;
+  font-size: 1.55em;
+  white-space: nowrap;
+  color: var(--ice);
+}
+#opener,
+#scores,
+#podium span,
+#rest span {
+  overflow-wrap: anywhere;
+}
+#scores {
+  white-space: pre-line;
+  line-height: 1.6;
+  color: var(--acid);
+}
+dialog:has(#player, #podium, #signup) .secondary {
+  min-height: 46px;
+  width: 100%;
+  margin-top: 6px;
+}
+#podium {
+  align-items: flex-end;
+  margin: 38px auto 12px;
+}
+#podium div {
+  flex: 1;
+  min-width: 0;
+  max-width: 50%;
+  display: grid;
+  gap: 6px;
+  padding: 10px 4px;
+  background: linear-gradient(#945c45, #422236);
+  border-top: 3px solid #ffaf73;
+  border-radius: 12px 12px 4px 4px;
+}
+#podium [data-rank='2'] {
+  padding-bottom: 32px;
+  background: linear-gradient(#426b99, #1d2850);
+  border-color: var(--ice);
+}
+#podium [data-rank='1']::before {
+  content: '';
+  position: absolute;
+  top: -25px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 19px;
+  background: #ffe15e;
+  clip-path: polygon(0 10%, 29% 48%, 50% 0, 71% 48%, 100% 10%, 88% 100%, 12% 100%);
+}
+#podium [data-rank='1'] {
+  position: relative;
+  padding-bottom: 56px;
+  background: linear-gradient(#ffe15e, #ff9838);
+  color: #281536;
+  border-color: #fff7b4;
+}
+#podium div:nth-child(2) {
+  order: -1;
+}
+#podium b {
+  font: italic 900 40px/1 Raid;
+}
+#podium strong {
+  font-size: 20px;
+}
+#rest div {
+  display: flex;
+  gap: 14px;
+  padding: 5px 10px;
+}
+#rest strong {
+  margin-left: auto;
+}
