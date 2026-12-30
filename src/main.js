@@ -41,7 +41,7 @@ let mode = 'home',
   game,
   time = 0,
   pointer
-let toast
+let toast, resultTimer
 const number = (n) => String(n).padStart(2, '0')
 $('#guide').innerHTML =
   sides
@@ -266,6 +266,7 @@ function purchase(e) {
 $('#shop').onclick = purchase
 
 function home() {
+  clearTimeout(resultTimer)
   mode = 'home'
   dialog.close()
   toast?.cancel()
@@ -286,12 +287,13 @@ function stats(record) {
 }
 
 function showDaily(duel = null) {
-  const run = dailyBattle(duel?.date ?? new Date(), onEvent)
+  const now = new Date()
+  const run = dailyBattle(duel?.date ?? now, onEvent)
   run.daily.duel = duel
   const { day, label, name, rule } = run.daily
   const [icon, kit, description] = kits[run.kit]
   openDialog(
-    (day === dayKey(new Date()) ? 'Heute' : 'Gestern') + ' · ' + label + ' · ' + bosses[run.zone],
+    (day === dayKey(now) ? 'Heute' : 'Gestern') + ' · ' + label + ' · ' + bosses[run.zone],
     duel ? 'Schlag ' + duel.points.toLocaleString('de-DE') + ' Punkte' : name,
     `<article><b>${perks[rule][0]}</b><span>${duel ? name + ' · ' : ''}${perks[rule][2]}</span></article>
      <article><b>${icon}</b><span>${kit} · ${description}</span></article>
@@ -299,7 +301,7 @@ function showDaily(duel = null) {
      ${stats(dailyRecord(day))}${preview(run)}`,
     'Starten',
     () => {
-      if (!duel && day !== dayKey(new Date())) return showDaily()
+      if (dayKey(now) !== dayKey(new Date())) return duel ? openLink() : showDaily()
       dailyRecord(day, (record) => record.attempts++)
       launch(run)
     },
@@ -412,7 +414,7 @@ function finishDaily(won) {
   const points = score(game)
   const result = points.toLocaleString('de-DE') + ' Punkte'
   const record = dailyRecord(day, (entry) => (entry.best = Math.max(entry.best, points)))
-  setTimeout(() => {
+  resultTimer = setTimeout(() => {
     openDialog(
       label + ' · ' + name,
       duel ? verdict(points, duel.points) : result,
@@ -422,7 +424,7 @@ function finishDaily(won) {
        ${stats(record)}
        <button id="share">${duel ? 'Revanche teilen' : 'Ergebnis teilen'}</button><p id="shareText"></p>`,
       'Nochmal',
-      () => showDaily(duel),
+      duel ? openLink : () => showDaily(),
       true,
     )
     $('#share').onclick = shareResult
@@ -453,7 +455,7 @@ function finish(won) {
         ? 'Weiter zu Level ' + number(profile.level)
         : 'Werkstatt'
   const timing = won ? `<p>${record ? '★ Bestzeit' : 'Zeit'} · ${seconds(game.time)}</p>` : ''
-  setTimeout(() => {
+  resultTimer = setTimeout(() => {
     const workshop = `<p class="wallet">${coin}<b id="wallet">${profile.money}</b> (+${game.money})</p>
         <div id="workshop">${shopCards()}</div><p id="receipt">Upgrades bleiben nach dem Tod.</p>`
     openDialog(

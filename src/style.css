@@ -834,7 +834,7 @@ dialog h3 {
   color: var(--ice);
 }
 #lead {
-  top: calc(var(--safe) + 15.5dvh);
+  top: calc(var(--safe) + 12.5dvh + 1.4em);
   color: var(--acid);
 }
 .playing #lead:not(:empty) ~ #feedback {
