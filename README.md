@@ -20,6 +20,12 @@ Alle spielen am selben lokalen Kalendertag mit neun Bots, demselben Stil, densel
 
 Schaden bringt anteilig bis zu 1.000 Punkte pro Welle und 2.000 beim Boss. Ein Sieg bringt weitere 1.000 Punkte. Jeder Bot im größten Team und jeder Bot im Ziel zählt 10 Punkte.
 
+### Partyrunde
+
+Unter „Heute“ → „Partyrunde“ zwei bis acht unterschiedliche Namen eingeben. Gebt das Handy weiter und tippt erst selbst auf „Ich bin bereit“. Alle spielen den Tageslauf vom Rundenstart, auch über Mitternacht. Der Abstand bezieht sich auf den ersten Platz. Die persönlichen Versuche und Rekorde bleiben unberührt.
+
+Beim Appwechsel pausiert das Spiel. Nach einem Neuladen darf die aktuelle Person neu starten, damit ein technischer Abbruch keinen Versuch kostet. Abgeschlossene Läufe bleiben gewertet. Bei der Übergabe zeigt „Runde beenden“ nach Bestätigung das bisherige Ergebnis. „Nochmal“ startet mit dem letzten Platz und dem jetzt aktuellen Tageslauf. Namen bleiben auf diesem Gerät und werden beim Verlassen des Treppchens über „Zur Basis“ oder die Zurück-Taste gelöscht.
+
 ## Auf dem Handy
 
 Die Seite einmal vollständig online laden. Der Service Worker speichert die benötigten Dateien für spätere Offline-Starts. Bei iOS im Teilen-Menü „Zum Home-Bildschirm“ wählen. Spielstände sind lokal an Browser und Gerät gebunden. Das Löschen der Websitedaten löscht auch den Spielstand.
@@ -43,6 +49,7 @@ Der Produktionsbuild erzeugt die statischen Dateien in `dist` samt Offline-Cache
 | --- | --- |
 | `src/game.js` | Simulation, Zufallsverteilung, Fähigkeiten, Wirtschaft |
 | `src/main.js` | Eingabe, Dialoge, Spielfluss und lokaler Spielstand |
+| `src/party.js`, `src/party-ui.js` | Reihenfolge, Wertung und Dialoge der Partyrunde |
 | `src/view.js` | 3D-Szene und Effekte mit Three.js |
 | `src/models.js`, `src/sky.js` | Geometrien und Küstenpanorama |
 | `src/sound.js` | Synthesizer für Spieleffekte |
