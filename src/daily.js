@@ -39,6 +39,7 @@ export function dailyBattle(date, emit) {
   const rule = day % 10000 === 1231 ? 'crit' : pick(['link', 'armor', 'double', 'turbo'])
   const daily = {
     day,
+    splits: [],
     label: date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }),
     rule,
     name: rule === 'crit' ? 'Silvesterfeuer' : perks[rule][1],
@@ -47,7 +48,11 @@ export function dailyBattle(date, emit) {
     stream: (wave, channel) => stream(day * 100 + wave * 10 + channel),
   }
   const level = { link: 5, crit: 5, turbo: 6, double: 6, armor: 8 }[rule]
-  const game = new Battle({ ...newProfile(), level, squad: 1 }, emit, random, daily)
+  function onEvent(event, value) {
+    if (event === 'pop') daily.splits.push(score(game))
+    emit?.(event, value)
+  }
+  const game = new Battle({ ...newProfile(), level, squad: 1 }, onEvent, random, daily)
   game.equip(pick(Object.keys(kits)))
   game.applyPerk(rule)
   return game
