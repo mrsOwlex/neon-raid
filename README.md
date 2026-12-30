@@ -16,7 +16,7 @@ Nach dem Run verfallen Spielstil und Extras. In der Werkstatt kaufst du dauerhaf
 
 ## Heute
 
-Alle spielen am selben lokalen Kalendertag mit neun Bots, demselben Stil, denselben Wellen, Extras und demselben Boss. Zum Start gilt Doppelfokus, Schutzfeld, Zwillinge oder Turbo. Am 31.12. zündet jede vierte Angriffssalve das Silvesterfeuer. Versuche und Tagesrekord bleiben lokal, die Kampagne bleibt unverändert. Du kannst dein Ergebnis als Text teilen.
+Alle spielen am selben lokalen Kalendertag mit neun Bots, demselben Stil, denselben Wellen, Extras und demselben Boss. Zum Start gilt Doppelfokus, Schutzfeld, Zwillinge oder Turbo. Am 31.12. zündet jede vierte Angriffssalve das Silvesterfeuer. Versuche und Tagesrekord bleiben lokal, die Kampagne bleibt unverändert. Teile dein Ergebnis als Link zum Duell. Nach jeder Welle siehst du den Abstand zum gleichen Zwischenstand. Am Ende zählt die Gesamtpunktzahl. Mit „Revanche teilen“ schickst du deinen Lauf zurück. Der Link gilt auch noch am nächsten Tag für den ursprünglichen Lauf.
 
 Schaden bringt anteilig bis zu 1.000 Punkte pro Welle und 2.000 beim Boss. Ein Sieg bringt weitere 1.000 Punkte. Jeder Bot im größten Team und jeder Bot im Ziel zählt 10 Punkte.
 

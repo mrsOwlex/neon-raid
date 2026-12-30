@@ -16,6 +16,7 @@ import {
   recordWin,
 } from './game.js'
 import { dailyBattle, dailyRecord, dayKey, resultText, score } from './daily.js'
+import { duelHash, readDuel, standing, verdict } from './duel.js'
 import { createView } from './view.js'
 import { sound, unlock } from './sound.js'
 
@@ -40,7 +41,7 @@ let mode = 'home',
   game,
   time = 0,
   pointer
-let toast
+let toast, resultTimer
 const number = (n) => String(n).padStart(2, '0')
 $('#guide').innerHTML =
   sides
@@ -163,8 +164,9 @@ function draft(opening = false) {
       return `<button class="perk" data-perk="${key}" style="--delay:${i * 50}ms"><i>${icon}</i><span><b>${name}</b>${description}</span></button>`
     })
     .join('')
+  const hint = standing(game) || 'Gilt bis zum Ende dieses Runs.'
   $('dialog section').innerHTML =
-    `<small>${opening ? 'Level ' + number(game.level) : 'Welle ' + game.wave + ' geschafft'}</small><h2>${opening ? 'Wähle deinen Stil' : 'Wähle ein Extra'}</h2><p>${opening && game.replay ? 'Wiederholung · 35 % der Münzen' : 'Gilt bis zum Ende dieses Runs.'}</p>${cards}${preview(game)}`
+    `<small>${opening ? 'Level ' + number(game.level) : 'Welle ' + game.wave + ' geschafft'}</small><h2>${opening ? 'Wähle deinen Stil' : 'Wähle ein Extra'}</h2><p>${opening && game.replay ? 'Wiederholung · 35 % der Münzen' : hint}</p>${cards}${preview(game)}`
   dialog.showModal()
   const ready = performance.now() + 300
   for (const button of document.querySelectorAll('.perk')) {
@@ -264,6 +266,7 @@ function purchase(e) {
 $('#shop').onclick = purchase
 
 function home() {
+  clearTimeout(resultTimer)
   mode = 'home'
   dialog.close()
   toast?.cancel()
@@ -283,27 +286,29 @@ function stats(record) {
   return `<p>★ Rekord ${record.best.toLocaleString('de-DE')} · ${record.attempts} ${record.attempts === 1 ? 'Versuch' : 'Versuche'}</p>`
 }
 
-function today() {
-  const run = dailyBattle(new Date(), onEvent)
+function showDaily(duel = null) {
+  const now = new Date()
+  const run = dailyBattle(duel?.date ?? now, onEvent)
+  run.daily.duel = duel
   const { day, label, name, rule } = run.daily
   const [icon, kit, description] = kits[run.kit]
   openDialog(
-    'Heute · ' + label + ' · ' + bosses[run.zone],
-    name,
-    `<article><b>${perks[rule][0]}</b><span>${perks[rule][2]}</span></article>
+    (day === dayKey(now) ? 'Heute' : 'Gestern') + ' · ' + label + ' · ' + bosses[run.zone],
+    duel ? 'Schlag ' + duel.points.toLocaleString('de-DE') + ' Punkte' : name,
+    `<article><b>${perks[rule][0]}</b><span>${duel ? name + ' · ' : ''}${perks[rule][2]}</span></article>
      <article><b>${icon}</b><span>${kit} · ${description}</span></article>
      <p>Alle starten mit ${run.team} Bots. Die Werkstatt bleibt zu.</p>
      ${stats(dailyRecord(day))}${preview(run)}`,
     'Starten',
     () => {
-      if (day !== dayKey(new Date())) return today()
+      if (dayKey(now) !== dayKey(new Date())) return duel ? openLink() : showDaily()
       dailyRecord(day, (record) => record.attempts++)
       launch(run)
     },
     true,
   )
 }
-$('#today').onclick = today
+$('#today').onclick = () => showDaily()
 
 function start() {
   profile.tutorial = false
@@ -393,7 +398,8 @@ function bankReward() {
 }
 async function shareResult({ currentTarget }) {
   const fallback = $('#shareText')
-  const text = resultText(game)
+  const url = location.origin + location.pathname + duelHash(game)
+  const text = resultText(game) + '\nSchlägst du mich? ' + url
   try {
     if (navigator.share) return await navigator.share({ text })
     await navigator.clipboard.writeText(text)
@@ -404,19 +410,21 @@ async function shareResult({ currentTarget }) {
 }
 
 function finishDaily(won) {
-  const { day, label, name } = game.daily
+  const { day, label, name, duel } = game.daily
   const points = score(game)
+  const result = points.toLocaleString('de-DE') + ' Punkte'
   const record = dailyRecord(day, (entry) => (entry.best = Math.max(entry.best, points)))
-  setTimeout(() => {
+  resultTimer = setTimeout(() => {
     openDialog(
       label + ' · ' + name,
-      points.toLocaleString('de-DE') + ' Punkte',
-      `<p>${won ? bosses[game.zone] + ' besiegt!' : 'Überrannt'} · ${game.wave - 1}/${game.waves} Wellen</p>
+      duel ? verdict(points, duel.points) : result,
+      `${duel ? `<p>Du · ${result} gegen ${duel.points.toLocaleString('de-DE')}</p>` : ''}
+       <p>${won ? bosses[game.zone] + ' besiegt!' : 'Überrannt'} · ${game.wave - 1}/${game.waves} Wellen</p>
        <p>Schaden zählt anteilig · 1.000 je Welle · 2.000 beim Boss · 1.000 für den Sieg · 10 je Bot im größten Team und am Ziel</p>
        ${stats(record)}
-       <button id="share">Ergebnis teilen</button><p id="shareText"></p>`,
+       <button id="share">${duel ? 'Revanche teilen' : 'Ergebnis teilen'}</button><p id="shareText"></p>`,
       'Nochmal',
-      today,
+      duel ? openLink : () => showDaily(),
       true,
     )
     $('#share').onclick = shareResult
@@ -447,7 +455,7 @@ function finish(won) {
         ? 'Weiter zu Level ' + number(profile.level)
         : 'Werkstatt'
   const timing = won ? `<p>${record ? '★ Bestzeit' : 'Zeit'} · ${seconds(game.time)}</p>` : ''
-  setTimeout(() => {
+  resultTimer = setTimeout(() => {
     const workshop = `<p class="wallet">${coin}<b id="wallet">${profile.money}</b> (+${game.money})</p>
         <div id="workshop">${shopCards()}</div><p id="receipt">Upgrades bleiben nach dem Tod.</p>`
     openDialog(
@@ -549,6 +557,8 @@ window.addEventListener('resize', () => view.resize())
 function updateHud() {
   const money = game.daily ? score(game) : profile.money
   if (+$('#money').textContent !== money) $('#money').textContent = money
+  const lead = standing(game)
+  if ($('#lead').textContent !== lead) $('#lead').textContent = lead
   $('#progress i').style.width = 100 * game.progress + '%'
   const names = { swarm: 'Horde', armor: 'Panzer', rush: 'Sprinter', boss: bosses[game.zone] }
   const wave = game.boss
@@ -602,7 +612,15 @@ function updateHud() {
   })
 }
 
-home()
+function openLink() {
+  if (mode !== 'home' && mode !== 'result') return
+  home()
+  const duel = readDuel(location.hash)
+  if (duel) showDaily(duel)
+}
+
+openLink()
+window.addEventListener('hashchange', openLink)
 document.body.classList.remove('loading')
 let last = performance.now()
 function frame(now) {

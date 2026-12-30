@@ -297,6 +297,7 @@ h1:after {
   background: #19173f;
 }
 #shareText {
+  overflow-wrap: anywhere;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -816,6 +817,7 @@ dialog h3 {
   border: 1px solid #fff;
 }
 #rule,
+#lead,
 #buffs {
   position: absolute;
   right: var(--gutter);
@@ -825,12 +827,21 @@ dialog h3 {
   white-space: pre;
   color: var(--acid);
 }
+#lead,
 #rule {
   left: var(--gutter);
   right: auto;
   color: var(--ice);
 }
+#lead {
+  top: calc(var(--safe) + 12.5dvh + 1.4em);
+  color: var(--acid);
+}
+.playing #lead:not(:empty) ~ #feedback {
+  top: 24%;
+}
 body:not(.playing) #rule,
+body:not(.playing) #lead,
 body:not(.playing) #buffs {
   display: none;
 }
