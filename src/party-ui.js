@@ -43,13 +43,18 @@ export function partyMode({ home, openDialog, launch, onEvent, preview }) {
     const roster = () => [...players.children, input].map((item) => item.value.trim()).filter(Boolean)
     function update() {
       input.disabled = players.childElementCount === 8
-      add.disabled = !input.value.trim()
-      $('dialog .action').disabled = roster().length < 2
+      const names = roster()
+      const duplicate = new Set(names).size !== names.length
+      add.disabled = !input.value.trim() || duplicate
+      const start = $('dialog .action')
+      start.disabled = names.length < 2 || duplicate
+      start.textContent = duplicate ? 'Name vergeben' : 'Runde starten'
       input.placeholder = input.disabled ? 'Runde voll' : 'Name ' + (players.childElementCount + 1)
     }
     input.oninput = update
     $('#signup').onsubmit = (event) => {
       event.preventDefault()
+      if (add.disabled) return
       const chip = document.createElement('button')
       chip.value = input.value.trim()
       chip.textContent = chip.value + ' ×'
@@ -101,12 +106,25 @@ export function partyMode({ home, openDialog, launch, onEvent, preview }) {
     setTimeout(() => (ready.disabled = false), 450)
     const back = $('dialog .secondary')
     back.textContent = last ? 'Runde beenden' : 'Abbrechen'
-    back.onclick = () => {
-      if (!last) return leave()
-      party.end()
-      save(party)
-      show()
-    }
+    back.onclick = last ? confirmEnd : leave
+  }
+
+  function confirmEnd() {
+    openDialog(
+      'Partyrunde',
+      'Jetzt beenden?',
+      '<p id="endParty">Nur abgeschlossene Läufe kommen in die Wertung.</p>',
+      'Zum Ergebnis',
+      () => {
+        party.end()
+        save(party)
+        show()
+      },
+      true,
+    )
+    const back = $('dialog .secondary')
+    back.textContent = 'Zurück zur Übergabe'
+    back.onclick = show
   }
 
   function podium() {
@@ -125,15 +143,20 @@ export function partyMode({ home, openDialog, launch, onEvent, preview }) {
       true,
     )
     $('#opener').textContent = ranking.at(-1).name + ' fängt beim nächsten Mal an.'
-    ranking.forEach((result, index) => {
+    for (const result of ranking) {
+      const shared = $('#podium [data-rank="' + result.rank + '"] span')
+      if (shared) {
+        shared.textContent += ' · ' + result.name
+        continue
+      }
       const row = document.createElement('div')
       row.dataset.rank = result.rank
       row.innerHTML = '<b></b><span></span><strong></strong>'
       row.querySelector('b').textContent = result.rank
       row.querySelector('span').textContent = result.name
       row.querySelector('strong').textContent = points(result)
-      $(index < 3 ? '#podium' : '#rest').append(row)
-    })
+      $(result.rank <= 3 ? '#podium' : '#rest').append(row)
+    }
     $('dialog .secondary').onclick = leave
   }
 

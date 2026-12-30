@@ -124,6 +124,7 @@ dialog.oncancel = (e) => {
   e.preventDefault()
   if (mode === 'draft') return
   if (mode === 'paused') resume()
+  else if ($('#podium, #endParty')) $('dialog .secondary').click()
   else if (mode === 'home') dialog.close()
   else home()
 }
@@ -504,12 +505,8 @@ function pause() {
     `<p>Ziehe unten zum Steuern. Zwischen den Spuren teilst du deine Feuerkraft.</p>${active}`,
     'Weiterspielen',
     resume,
-    true,
+    !game.daily?.party,
   )
-  if (game.daily?.party) {
-    $('dialog .secondary').textContent = 'Zur Übergabe'
-    $('dialog .secondary').onclick = party.show
-  }
 }
 function resume() {
   last = performance.now()

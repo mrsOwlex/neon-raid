@@ -56,3 +56,11 @@ test('reload during play repeats only the unfinished turn, even after New Year',
   assert.equal(run.daily.duel.points, 420)
   assert.equal(restored.rematch().run().daily.day, 20270101)
 })
+
+test('incomplete local saves cannot block startup or open an empty podium', () => {
+  const valid = new Party(names, eve)
+  for (const data of [
+    {}, { ...valid, names: [] }, { ...valid, day: 20260231 }, { ...valid, done: true },
+    { ...valid, results: [null] }, { ...valid, results: [{ points: 90 }] },
+  ]) assert.equal(reload(data), null)
+})

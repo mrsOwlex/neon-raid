@@ -1070,7 +1070,7 @@ body:not(.playing) #buffs {
   font-size: 28px;
 }
 #signup button:disabled,
-#signup ~ .action:disabled {
+dialog .action:disabled {
   opacity: 0.45;
 }
 #player {
@@ -1097,14 +1097,14 @@ dialog:has(#player, #podium, #signup) .secondary {
   margin-top: 6px;
 }
 #podium {
-  align-items: flex-end;
   margin: 38px auto 12px;
 }
 #podium div {
   flex: 1;
   min-width: 0;
-  max-width: 50%;
+  margin-top: 46px;
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 10px 4px;
   background: linear-gradient(#945c45, #422236);
@@ -1112,7 +1112,7 @@ dialog:has(#player, #podium, #signup) .secondary {
   border-radius: 12px 12px 4px 4px;
 }
 #podium [data-rank='2'] {
-  padding-bottom: 32px;
+  margin-top: 24px;
   background: linear-gradient(#426b99, #1d2850);
   border-color: var(--ice);
 }
@@ -1128,6 +1128,7 @@ dialog:has(#player, #podium, #signup) .secondary {
 }
 #podium [data-rank='1'] {
   position: relative;
+  margin-top: 0;
   padding-bottom: 56px;
   background: linear-gradient(#ffe15e, #ff9838);
   color: #281536;

@@ -22,9 +22,9 @@ Schaden bringt anteilig bis zu 1.000 Punkte pro Welle und 2.000 beim Boss. Ein S
 
 ### Partyrunde
 
-Unter „Heute“ → „Partyrunde“ zwei bis acht Namen eingeben. Gebt das Handy weiter und tippt erst selbst auf „Ich bin bereit“. Alle spielen den Tageslauf vom Rundenstart, auch über Mitternacht. Der Abstand bezieht sich auf den ersten Platz. Die persönlichen Versuche und Rekorde bleiben unberührt.
+Unter „Heute“ → „Partyrunde“ zwei bis acht unterschiedliche Namen eingeben. Gebt das Handy weiter und tippt erst selbst auf „Ich bin bereit“. Alle spielen den Tageslauf vom Rundenstart, auch über Mitternacht. Der Abstand bezieht sich auf den ersten Platz. Die persönlichen Versuche und Rekorde bleiben unberührt.
 
-Beim Appwechsel pausiert das Spiel. Nach einem Neuladen darf die aktuelle Person neu starten, damit ein technischer Abbruch keinen Versuch kostet. Abgeschlossene Läufe bleiben gewertet. „Runde beenden“ zeigt das bisherige Ergebnis. „Nochmal“ startet mit dem letzten Platz und dem jetzt aktuellen Tageslauf. Namen bleiben auf diesem Gerät und werden beim Verlassen des Treppchens über „Zur Basis“ gelöscht.
+Beim Appwechsel pausiert das Spiel. Nach einem Neuladen darf die aktuelle Person neu starten, damit ein technischer Abbruch keinen Versuch kostet. Abgeschlossene Läufe bleiben gewertet. Bei der Übergabe zeigt „Runde beenden“ nach Bestätigung das bisherige Ergebnis. „Nochmal“ startet mit dem letzten Platz und dem jetzt aktuellen Tageslauf. Namen bleiben auf diesem Gerät und werden beim Verlassen des Treppchens über „Zur Basis“ oder die Zurück-Taste gelöscht.
 
 ## Auf dem Handy
 
